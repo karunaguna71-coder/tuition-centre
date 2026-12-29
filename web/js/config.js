@@ -1,7 +1,7 @@
 // The only file you need to edit to go live. Both Supabase values are safe to publish:
 // the database rules decide what each person can see. Never put a "secret" key here.
 export const config = {
-  centreName: 'Tuition Centre',
+  centreName: 'EP Academy',
   supabaseUrl: 'https://rdhyowqqcucrmwlpwoxi.supabase.co', // empty = demo with made-up people
   supabasePublishableKey: 'sb_publishable_UpODTXbmmXjkGI4HrQgeSA_eyCuMJU0',
   currency: 'GBP',
