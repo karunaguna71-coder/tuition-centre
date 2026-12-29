@@ -39,7 +39,7 @@ async function sendWhatsApp(m: any): Promise<string> {
   const r = await fetch(`https://graph.facebook.com/${env("WHATSAPP_API_VERSION") || "v26.0"}/${env("WHATSAPP_PHONE_ID")}/messages`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env("WHATSAPP_TOKEN")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", to: m.address.replace("+", ""), ...content }),
+    body: JSON.stringify({ messaging_product: "whatsapp", to: m.address, ...content }),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error?.message ?? `WhatsApp error ${r.status}`);

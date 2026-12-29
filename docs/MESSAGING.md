@@ -16,7 +16,7 @@ Invitations and password resets are sent by Supabase itself. Its built-in sender
 
 ## WhatsApp (Meta Cloud API)
 
-You need a Meta Business account and a phone number for the centre. Check in Meta's setup whether a number already used in the WhatsApp phone app can be kept there.
+You need a Meta Business account and a phone number for the centre. Use a number that is not on WhatsApp. To use one that is, you must first delete its WhatsApp account: the chat history is lost, and the number stops working in the phone app. The only way to keep both is through a Meta partner, which this project does not support yet.
 
 1. At developers.facebook.com, create a Business app and add WhatsApp. Note the phone number ID, and create a permanent system-user token.
 2. In WhatsApp Manager, create a template named `centre_message`, category Utility, language English (UK), with this text:
