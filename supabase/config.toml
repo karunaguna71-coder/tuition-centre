@@ -1,0 +1,12 @@
+project_id = "tuition-centre"
+
+[auth]
+enable_signup = false # people join by invitation only
+
+# These functions check who is calling themselves.
+[functions.send-messages]
+verify_jwt = false
+[functions.invite-user]
+verify_jwt = false
+[functions.whatsapp-webhook]
+verify_jwt = false
