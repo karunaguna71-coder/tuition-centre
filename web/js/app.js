@@ -8,15 +8,15 @@ import { views, drawCash } from './views.js';
 import { makeActions } from './actions.js';
 
 const NAV = {
-  manager: ['today', 'students', 'classes', 'registers', 'fees', 'followups', 'lecturers', 'pay', 'costs', 'messages', 'reports', 'team'],
-  admin: ['today', 'students', 'classes', 'registers', 'fees', 'lecturers', 'messages'],
+  manager: ['today', 'students', 'classes', 'registers', 'fees', 'followups', 'pay', 'costs', 'messages', 'reports', 'team'],
+  admin: ['today', 'students', 'classes', 'registers', 'fees', 'messages', 'team'],
   receptionist: ['today', 'students', 'classes', 'registers', 'fees', 'followups', 'messages'],
   accounts: ['today', 'fees', 'followups', 'pay', 'costs', 'reports', 'students', 'messages'],
   lecturer: ['mylecturer', 'classes', 'registers', 'mypay', 'messages'],
   student: ['mystudent', 'myattendance', 'myfees', 'messages'],
 };
 const DETAIL = { student: ['manager', 'admin', 'receptionist', 'accounts'], class: ['manager', 'admin', 'receptionist', 'accounts', 'lecturer', 'student'], register: ['manager', 'admin', 'receptionist', 'lecturer'] };
-const LABEL = { today: 'Today', students: 'Students', classes: 'Classes', registers: 'Registers', fees: 'Fees', followups: 'Fee follow-up', lecturers: 'Lecturers', pay: 'Hours and pay', costs: 'Running costs', messages: 'Messages', reports: 'Money report', team: 'Team', mylecturer: 'Today', mypay: 'My hours and pay', mystudent: 'My classes', myattendance: 'Attendance', myfees: 'Fees' };
+const LABEL = { today: 'Today', students: 'Students', classes: 'Classes', registers: 'Registers', fees: 'Fees', followups: 'Fee follow-up', pay: 'Hours and pay', costs: 'Running costs', messages: 'Messages', reports: 'Money report', team: 'Team', mylecturer: 'Today', mypay: 'My hours and pay', mystudent: 'My classes', myattendance: 'Attendance', myfees: 'Fees' };
 const ROLE = { manager: 'Manager', admin: 'Admin', receptionist: 'Receptionist', accounts: 'Accounts', lecturer: 'Lecturer', student: 'Student' };
 const PARENT = { student: 'students', class: 'classes', register: 'registers' };
 
@@ -24,7 +24,7 @@ const app = $('#app');
 let api, me, S, actions, state = {}, shown;
 
 function route() {
-  const h = location.hash.slice(1), i = h.indexOf('-'), page = i < 0 ? h : h.slice(0, i), id = i < 0 ? null : h.slice(i + 1), nav = NAV[me.role];
+  const h = location.hash.slice(1).replace(/^lecturers$/, 'team'), i = h.indexOf('-'), page = i < 0 ? h : h.slice(0, i), id = i < 0 ? null : h.slice(i + 1), nav = NAV[me.role];
   if (id && DETAIL[page]?.includes(me.role)) return [page, id];
   return [nav.includes(h) ? h : nav[0], null];
 }
