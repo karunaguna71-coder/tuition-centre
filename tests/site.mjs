@@ -48,7 +48,7 @@ const text = () => page.innerText('main'), day = (n) => psql(DB, `select private
 
 try {
   await as('admin');
-  await go('lecturers'); await act('addLecturer'); await save({ full_name: 'Lena Lecturer', email: 'lecturer@example.com', phone: '07700 900111', whatsapp_ok: true }, 'Lecturer added');
+  await go('team'); ok(!(await page.$('main [data-act="inviteStaff"]')), 'admin sees lecturers but no staff logins on Team'); await act('addLecturer'); await save({ full_name: 'Lena Lecturer', email: 'lecturer@example.com', phone: '07700 900111', whatsapp_ok: true }, 'Lecturer added');
   await go('classes'); await act('addCourse'); await save({ title: 'Maths', code: 'MA', fee: 300 }, 'Course added');
   await act('addClass'); await save({ course_id: 'Maths', name: 'Maths daily', lecturer_id: 'Lena', room: 'R1', weekdays: [1, 2, 3, 4, 5, 6, 7], start_time: '09:00', end_time: '11:00', start_date: day(-3), end_date: day(20) }, 'Class added');
   psql(DB, `update lecturers set profile_id='${uid(5)}'`);
@@ -82,7 +82,7 @@ try {
   await go('messages'); ok((await text()).includes('a reminder that'), 'student sees the reminder'); await act('writeIn'); await save({ body: 'I will be late' }, 'Message sent');
   await as('manager');
   await go('messages'); ok((await text()).includes('I will be late'), 'manager sees the student message'); await act('handled'); await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('dealt with')); passed++;
-  await go('team'); ok((await text()).includes('payments added'), 'audit log shows payments'); await act('editStaff', 1); await save({ role: 'accounts' }, 'Changes saved');
+  await go('team'); ok((await text()).includes('Lena Lecturer'), 'manager finds lecturers under Team'); ok((await text()).includes('payments added'), 'audit log shows payments'); await act('editStaff', 1); await save({ role: 'accounts' }, 'Changes saved');
   await go('classes'); await act('openClass'); await act('cancelSession'); await save({}, 'Class cancelled');
   ok(errors.length === 0, 'no page errors ' + errors);
   console.log(`${passed} checks passed`);
