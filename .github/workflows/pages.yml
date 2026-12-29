@@ -3,13 +3,25 @@ on:
   push: { branches: [main] }
   workflow_dispatch: # adds a "Run workflow" button
 permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
 jobs:
-  publish:
+  upload:
     if: vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
-    environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
-      - uses: actions/deploy-pages@v4
+  publish:
+    needs: upload
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      # GitHub sometimes cannot find the upload for a few seconds, so wait and try again.
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.first.outcome == 'failure'
+        run: sleep 45
+      - if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
