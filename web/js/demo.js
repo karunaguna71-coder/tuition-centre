@@ -176,6 +176,7 @@ export function connectDemo() {
         if (table === 'classes') { const k = add(table, { status: 'open', ...r }); sessionsFor(k, k.start_date); return k; }
         if (table === 'invoices') return add(table, { invoice_no: 'INV-' + counters.invoice++, issued_on: T, status: 'open', ...r });
         if (table === 'messages') { const p = D.students.find((s) => s.id === r.student_id) || D.lecturers.find((l) => l.id === r.lecturer_id); return add(table, { direction: 'out', status: r.direction === 'in' ? 'received' : r.channel === 'portal' ? 'sent' : 'queued', address: r.channel === 'email' ? p.email : p.phone, created_at: new Date().toISOString(), ...r }); }
+        if (table === 'lecturers') return add(table, { email_ok: true, whatsapp_ok: false, status: 'active', ...r });
         return add(table, { created_at: new Date().toISOString(), active: true, status: table === 'work_logs' ? 'submitted' : 'active', ...(table === 'fee_followups' ? { contacted_on: T } : {}), ...r });
       });
     },

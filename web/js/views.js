@@ -49,9 +49,6 @@ const messageList = (S, rows, none) => !rows.length ? empty(none) : rows.map((m)
 });
 const newest = (S) => [...S.messages].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
-const lecturerList = (S) => html`<section id="lecturers"><div class="sec"><h2>Lecturers</h2>${can(S, 'teaching') && btn('addLecturer', 'Add lecturer', {}, S.me.role === 'admin' ? 'main' : '')}</div>${table([['Name', (l) => l.full_name], ['Subjects', (l) => l.subjects], ['Email', (l) => l.email], ['Phone', (l) => l.phone], ['Classes', (l) => S.classes.filter((c) => c.lecturer_id === l.id && c.status === 'open').map((c) => c.name).join(', ')], ['Status', (l) => tag(l.status)],
-      ['', (l) => html`<div class="acts">${btn('compose', 'Message', { id: l.id })}${btn('editLecturer', 'Edit', { id: l.id })}${!l.profile_id && btn('invite', 'Invite', { id: l.id, role: 'lecturer' })}</div>`, 'do']], S.lecturers, 'No lecturers yet.')}</section>`;
-
 export const views = {
   today(S) {
     const t = today(), todays = S.sessions.filter((s) => s.session_date === t), late = S.invoices.filter((i) => i.late > 0), missing = L.missingRegisters(S);
@@ -140,6 +137,11 @@ export const views = {
       <section><h2>Contact today</h2>${list(now, 'Nobody to chase today.')}</section><section><h2>Waiting on a promise or a later date</h2>${list(wait, 'Nothing waiting.')}</section>`;
   },
 
+  lecturers(S) {
+    return html`${head('Lecturers', null, can(S, 'teaching') && btn('addLecturer', 'Add lecturer', {}, 'main'))}${table([['Name', (l) => l.full_name], ['Subjects', (l) => l.subjects], ['Email', (l) => l.email], ['Phone', (l) => l.phone], ['Classes', (l) => S.classes.filter((c) => c.lecturer_id === l.id && c.status === 'open').map((c) => c.name).join(', ')], ['Status', (l) => tag(l.status)],
+      ['', (l) => html`<div class="acts">${btn('compose', 'Message', { id: l.id })}${btn('editLecturer', 'Edit', { id: l.id })}${!l.profile_id && btn('invite', 'Invite', { id: l.id, role: 'lecturer' })}</div>`, 'do']], S.lecturers, 'No lecturers yet.')}`;
+  },
+
   pay(S, st) {
     const wait = S.work_logs.filter((w) => w.status === 'submitted').sort((a, b) => a.work_date.localeCompare(b.work_date)), rate = (id) => S.lecturer_rates.find((r) => r.lecturer_id === id)?.hourly_rate;
     const owed = S.lecturers.map((l) => { const h = sum(S.work_logs.filter((w) => w.lecturer_id === l.id && w.status === 'approved' && !w.payment_id), (w) => w.hours); return { l, h, r: rate(l.id), a: L.round2(h * (rate(l.id) || 0)) }; }).filter((x) => x.l.status === 'active' || x.h);
@@ -179,10 +181,8 @@ export const views = {
 
   team(S) {
     const label = { manager: 'Manager', admin: 'Admin', receptionist: 'Receptionist', accounts: 'Accounts' }, staff = S.profiles.filter((p) => label[p.role]), name = (id) => S.profiles.find((p) => p.id === id)?.full_name || 'System';
-    if (S.me.role !== 'manager') return html`${head('Team')}${lecturerList(S)}`;
-    return html`${head('Team and access', 'Staff logins, and the lecturers who teach here')}
-      <section><div class="sec"><h2>Staff</h2>${btn('inviteStaff', 'Invite staff', {}, 'main')}</div>${table([['Name', (p) => p.full_name], ['Role', (p) => label[p.role]], ['Email', (p) => p.email], ['Status', (p) => tag(p.active ? 'active' : 'disabled')], ['', (p) => p.id !== S.me.id && btn('editStaff', 'Change', { id: p.id }), 'do']], staff)}</section>
-      ${lecturerList(S)}
+    return html`${head('Staff', 'People who can sign in to run the centre', btn('inviteStaff', 'Invite someone', {}, 'main'))}
+      <section>${table([['Name', (p) => p.full_name], ['Role', (p) => label[p.role]], ['Email', (p) => p.email], ['Status', (p) => tag(p.active ? 'active' : 'disabled')], ['', (p) => p.id !== S.me.id && btn('editStaff', 'Change', { id: p.id }), 'do']], staff)}</section>
       <section><h2>Money changes, last 14 days</h2>${table([['When', (a) => L.when(a.at)], ['Who', (a) => name(a.actor)], ['What', (a) => `${a.table_name.replace('_', ' ')} ${{ insert: 'added', update: 'changed', delete: 'deleted' }[a.action]}`], ['Record', (a) => { const r = a.new_row || a.old_row || {}; return [r.invoice_no || r.receipt_no || r.description || r.full_name, r.amount && money(r.amount)].filter(Boolean).join(', '); }]], [...S.audit_log].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50), 'No changes recorded yet.')}</section>`;
   },
 

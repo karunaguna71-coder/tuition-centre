@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Stamp each file with this version, so browsers never mix old and new files.
+      - run: |
+          sed -i -E "s#(from '\./[a-z]+\.js)'#\1?v=${GITHUB_SHA::8}'#" web/js/*.js
+          sed -i -E "s#(js/app\.js|style\.css)\"#\1?v=${GITHUB_SHA::8}\"#" web/index.html
+          grep -c "?v=" web/index.html web/js/app.js
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
   publish:
