@@ -16,25 +16,28 @@ const NAV = {
   student: ['mystudent', 'myattendance', 'myfees', 'messages'],
 };
 const DETAIL = { student: ['manager', 'admin', 'receptionist', 'accounts'], class: ['manager', 'admin', 'receptionist', 'accounts', 'lecturer', 'student'], register: ['manager', 'admin', 'receptionist', 'lecturer'] };
-const LABEL = { today: 'Today', students: 'Students', classes: 'Classes', registers: 'Registers', fees: 'Fees', followups: 'Fee follow-up', pay: 'Hours and pay', costs: 'Running costs', messages: 'Messages', reports: 'Money report', team: 'Team', mylecturer: 'Today', mypay: 'My hours and pay', mystudent: 'My classes', myattendance: 'Attendance', myfees: 'Fees' };
+const LABEL = { today: 'Today', students: 'Students', classes: 'Classes', registers: 'Registers', fees: 'Fees', followups: 'Fee follow-up', pay: 'Hours and pay', costs: 'Running costs', messages: 'Messages', lecturers: 'Lecturers', reports: 'Money report', team: 'Team', mylecturer: 'Today', mypay: 'My hours and pay', mystudent: 'My classes', myattendance: 'Attendance', myfees: 'Fees' };
 const ROLE = { manager: 'Manager', admin: 'Admin', receptionist: 'Receptionist', accounts: 'Accounts', lecturer: 'Lecturer', student: 'Student' };
 const PARENT = { student: 'students', class: 'classes', register: 'registers' };
+// Shown under Team in the menu while Team is open.
+const teamMenu = () => (me.role === 'manager' ? [['team', 'Staff'], ['lecturers', 'Lecturers']] : [['lecturers', 'Lecturers']]);
 
 const app = $('#app');
 let api, me, S, actions, state = {}, shown;
 
 function route() {
-  const h = location.hash.slice(1).replace(/^lecturers$/, 'team'), i = h.indexOf('-'), page = i < 0 ? h : h.slice(0, i), id = i < 0 ? null : h.slice(i + 1), nav = NAV[me.role];
+  const h = location.hash.slice(1), i = h.indexOf('-'), page = i < 0 ? h : h.slice(0, i), id = i < 0 ? null : h.slice(i + 1), nav = NAV[me.role];
   if (id && DETAIL[page]?.includes(me.role)) return [page, id];
+  if (nav.includes('team') && (h === 'lecturers' || (h === 'team' && me.role !== 'manager'))) return ['lecturers', null];
   return [nav.includes(h) ? h : nav[0], null];
 }
 
 function draw() {
   const [page, id] = route(), nav = NAV[me.role], active = document.activeElement?.id, caret = document.activeElement?.selectionStart;
-  const key = page + id; if (key !== shown) { state = {}; scrollTo(0, 0); }
+  const inTeam = page === 'team' || page === 'lecturers', key = page + id; if (key !== shown) { state = {}; scrollTo(0, 0); }
   const count = { messages: ['student', 'lecturer'].includes(me.role) ? 0 : S.messages.filter((m) => m.status === 'received').length, followups: S.invoices.filter((i) => i.late > 0).length, registers: missingRegisters(S).length, pay: S.work_logs.filter((w) => w.status === 'submitted').length };
   app.innerHTML = html`${api.demo && html`<div class="demo"><span><b>Demo.</b> Everyone here is made up, and nothing is saved or sent.</span><label for="as">View as</label><select id="as">${Object.entries(ROLE).map(([r, l]) => html`<option value="${r}" ${r === me.role ? html`selected` : ''}>${l}</option>`)}</select></div>`}
-    <div class="frame"><div class="side"><div class="name">${config.centreName}</div><nav aria-label="Main">${nav.map((n) => html`<a href="#${n}" ${n === page || (PARENT[page] === n && id) ? html`aria-current="page"` : ''}>${LABEL[n]}${count[n] > 0 && html`<b>${count[n]}</b>`}</a>`)}</nav>
+    <div class="frame"><div class="side"><div class="name">${config.centreName}</div><nav aria-label="Main">${nav.map((n) => n === 'team' ? html`<a href="#team" class="group" aria-expanded="${String(inTeam)}">Team<i aria-hidden="true"></i></a>${inTeam && teamMenu().map(([p, l]) => html`<a href="#${p}" class="sub" ${p === page ? html`aria-current="page"` : ''}>${l}</a>`)}` : html`<a href="#${n}" ${n === page || (PARENT[page] === n && id) ? html`aria-current="page"` : ''}>${LABEL[n]}${count[n] > 0 && html`<b>${count[n]}</b>`}</a>`)}</nav>
     <div class="who"><span>${me.full_name}<br>${ROLE[me.role]}</span>${!api.demo && html`<div><button type="button" id="out">Sign out</button></div>`}</div></div><main id="main">${views[page](S, state, id)}</main></div>`;
   shown = key; document.title = `${LABEL[page] || LABEL[PARENT[page]]}, ${config.centreName}`;
   const chart = $('#cash'); if (chart) drawCash(chart);

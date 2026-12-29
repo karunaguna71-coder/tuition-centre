@@ -82,7 +82,10 @@ try {
   await go('messages'); ok((await text()).includes('a reminder that'), 'student sees the reminder'); await act('writeIn'); await save({ body: 'I will be late' }, 'Message sent');
   await as('manager');
   await go('messages'); ok((await text()).includes('I will be late'), 'manager sees the student message'); await act('handled'); await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('dealt with')); passed++;
-  await go('team'); ok((await text()).includes('Lena Lecturer'), 'manager finds lecturers under Team'); ok((await text()).includes('payments added'), 'audit log shows payments'); await act('editStaff', 1); await save({ role: 'accounts' }, 'Changes saved');
+  await go('lecturers'); ok((await text()).includes('Lena Lecturer') && (await page.innerText('nav')).includes('Staff'), 'manager finds lecturers under Team');
+  await go('team'); await act('inviteStaff'); await save({ full_name: 'Nia New', role: 'Lecturer', email: 'nia@example.com' }, 'Lecturer added and invitation sent'); await page.waitForTimeout(100); ok((await text()).includes('Nia New'), 'invited lecturer appears under Lecturers');
+  ok(!(await page.$$eval('nav a:not(.sub)', (a) => a.map((x) => x.textContent))).includes('Lecturers'), 'Lecturers is not in the main menu');
+  await go('team'); ok((await text()).includes('payments added'), 'audit log shows payments'); await act('editStaff', 1); await save({ role: 'accounts' }, 'Changes saved');
   await go('classes'); await act('openClass'); await act('cancelSession'); await save({}, 'Class cancelled');
   ok(errors.length === 0, 'no page errors ' + errors);
   console.log(`${passed} checks passed`);

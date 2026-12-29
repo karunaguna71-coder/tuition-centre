@@ -23,6 +23,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 nav{display:flex;flex-direction:column}
 nav a{color:#fff;text-decoration:none;padding:10px 20px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 nav a:hover{background:var(--plum2)}nav a[aria-current]{background:var(--mark);color:#231a22;font-weight:600}
+nav a.sub{padding-inline-start:38px}nav .group i{width:9px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);align-self:center;margin-top:-4px}nav .group[aria-expanded=true] i{transform:rotate(225deg);margin-top:4px}
 nav b{font-weight:600;font-size:14px;background:#fff;color:var(--plum);border-radius:10px;padding:0 7px;line-height:22px}
 main{padding:28px clamp(16px,3vw,40px) 60px;display:grid;gap:26px;align-content:start;max-width:1280px;width:100%}
 .head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}.head p{color:var(--soft);margin-top:4px}
@@ -78,7 +79,7 @@ dialog header{display:flex;justify-content:space-between;align-items:center;gap:
 #toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;opacity:0;pointer-events:none;z-index:9}#toast.on{opacity:1}#toast.bad{background:var(--bad)}
 @media(max-width:900px){.frame{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.two{grid-template-columns:minmax(0,1fr)}
 .side{padding:12px 0 0;gap:8px;flex-flow:row wrap;justify-content:space-between;align-items:center}.side .name{padding-inline:16px}.side .who{margin:0;padding-inline:16px}.side .who span{display:none}
-nav{flex-direction:row;overflow-x:auto;width:100%;order:3}nav a{padding:12px 14px;flex:none}}
+nav{flex-direction:row;overflow-x:auto;width:100%;order:3}nav a,nav a.sub{padding:12px 14px;flex:none}}
 @media(max-width:640px){h1{font-size:27px}.board{padding:10px}.hours,.now{display:none}.lane{height:auto}.slot{position:static;width:100%!important;margin-bottom:6px}
 .fields{grid-template-columns:minmax(0,1fr)}thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:flex;justify-content:space-between;gap:14px;border:0;padding:3px 0;text-align:end}td::before{content:attr(data-l);color:var(--soft);text-align:start;flex:none}td.do .acts{flex-wrap:wrap}td:empty{display:none}
 .marks{width:100%}.marks label{flex:1}.marks span{padding:0 4px}.filters input:not([type=checkbox]),.filters select{flex:1 1 100%}}
